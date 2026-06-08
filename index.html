@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI 실무 활용교육 — 프롬프트 엔지니어링 (2시간 압축 핵심본)</title>
+<style>
+@import url("https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/subsets/Paperlogy-dynamic-subset.css");
+:root {
+  --p: #F36F21;
+  --p2: #FF8B45;
+  --pd: #C24E12;
+  --p-soft: #FFF3E6;
+  --p-soft-2: #FFE3CC;
+  --accent: #1A1A1A;
+  --bk: #1A1A1A;
+  --dk: #333;
+  --md: #666;
+  --lt: #999;
+  --bd: #E5E5E5;
+  --bd-2: #CCC;
+  --bg: #F5F5F5;
+  --bg-2: #FAFAFA;
+  --w: #FFF;
+  --g: #2E7D32;
+  --g-bg: #F0F9F0;
+  --g-bd: #BFE3BF;
+  --r: #C62828;
+  --r-bg: #FFEBEE;
+  --y: #F57F17;
+  --y-bg: #FFFDE7;
+  --b: #1565C0;
+  --b-bg: #E3F2FD;
+  --sidebar-w: 250px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Paperlogy', -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--dk);
+  line-height: 1.7;
+  font-size: 15px;
+}
+svg { display: block; max-width: 100%; height: auto; }
+
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed; top: 0; left: 0;
+  width: var(--sidebar-w); height: 100vh;
+  background: var(--bk); overflow-y: auto; z-index: 1000;
+  transition: transform 0.3s ease;
+}
+.sidebar-header {
+  padding: 24px 20px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-badge {
+  display: inline-block;
+  border: 1px solid var(--p2);
+  padding: 3px 10px;
+  font-size: 10px; color: var(--p2);
+  letter-spacing: 1.5px; font-weight: 700;
+  margin-bottom: 8px;
+}
+.sidebar-title {
+  font-size: 15px; color: var(--w);
+  font-weight: 700; line-height: 1.4;
+}
+.sidebar-title em { font-style: normal; color: var(--p2); }
+.sidebar-nav { padding: 12px 0; }
+.sidebar-nav .nav-module {
+  padding: 10px 20px 6px;
+  font-size: 10px; font-weight: 700;
+  color: var(--p2); letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.sidebar-nav a {
+  display: block;
+  padding: 7px 20px 7px 28px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+}
+.sidebar-nav a:hover { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.05); }
+.sidebar-nav a.active {
+  color: var(--w);
+  background: rgba(243,111,33,0.18);
+  border-left-color: var(--p2);
+  font-weight: 600;
+}
+.sidebar-nav a.sub { padding-left: 40px; font-size: 12px; }
+.sidebar-nav a.nav-head {
+  color: var(--p2); font-weight: 700; font-size: 14px;
+  padding: 14px 20px 8px 22px;
+  margin-top: 4px; letter-spacing: .2px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-nav a.nav-head:hover { color: #FFB880; background: transparent; }
+.sidebar-nav a.nav-head.active {
+  color: #FFB880; background: rgba(243,111,33,0.14);
+  border-left-color: var(--p2);
+}
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 11px; color: rgba(255,255,255,0.35);
+}
+
+.hamburger {
+  display: none;
+  position: fixed; top: 14px; left: 14px;
+  z-index: 1100; background: var(--bk);
+  color: var(--w); border: none;
+  padding: 10px 12px; font-size: 20px;
+  cursor: pointer; border-radius: 4px;
+}
+
+/* Main */
+.main {
+  margin-left: calc(var(--sidebar-w) + 20px);
+  max-width: 980px;
+  background: var(--w);
+  min-height: 100vh;
+}
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #2B1810, #C24E12 60%, #F36F21);
+  padding: 80px 60px; position: relative;
+}
+.hero-badge {
+  display: inline-block;
+  border: 1px solid rgba(255,255,255,.35);
+  padding: 5px 14px;
+  font-size: 11px; color: rgba(255,255,255,.8);
+  letter-spacing: 1px; margin-bottom: 28px;
+}
+.hero h1 {
+  font-size: 44px; color: var(--w);
+  font-weight: 700; line-height: 1.2;
+  margin-bottom: 20px;
+  letter-spacing: -.02em;
+}
+.hero-sub {
+  font-size: 17px;
+  color: rgba(255,255,255,.9);
+  line-height: 1.7;
+}
+.hero-sub b { color: var(--w); font-weight: 700; }
+.hero-meta {
+  margin-top: 36px; display: flex;
+  gap: 32px;
+  border-top: 1px solid rgba(255,255,255,.15);
+  padding-top: 22px; flex-wrap: wrap;
+}
+.hero-meta-item { font-size: 13px; color: rgba(255,255,255,.65); }
+.hero-meta-item span { color: var(--w); font-weight: 600; display: block; margin-top: 2px; }
+
+/* Timetable */
+.timetable {
+  display: grid;
+  grid-template-columns: repeat(8,1fr);
+  border: 1px solid var(--bd);
+}
+.tt-item {
+  padding: 18px 8px;
+  text-align: center;
+  border-right: 1px solid var(--bd);
+}
+.tt-item:last-child { border-right: none; }
+.tt-time { font-size: 11px; color: var(--p); font-weight: 700; letter-spacing: .5px; }
+.tt-title { font-size: 12px; font-weight: 700; color: var(--bk); margin-top: 6px; line-height: 1.4; }
+.tt-data { font-size: 11px; color: var(--lt); margin-top: 4px; }
+
+/* ── Module (한 PART = 한 모듈) ── */
+.module {
+  padding: 80px 60px;
+  border-bottom: 1px solid var(--bd);
+}
+.module + .module { padding-top: 80px; }
+.mod-head {
+  display: flex; align-items: center;
+  gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+}
+.mod-num {
+  background: var(--bk); color: var(--w);
+  font-size: 11px; font-weight: 700;
+  padding: 6px 14px; letter-spacing: 1px;
+}
+.mod-time { font-size: 13px; color: var(--p); font-weight: 600; }
+.mod-title {
+  font-size: 28px; font-weight: 700; color: var(--bk);
+  letter-spacing: -.01em; line-height: 1.3;
+}
+.mod-title small {
+  display: block; font-size: 15px;
+  font-weight: 400; color: var(--lt);
+  margin-top: 8px; line-height: 1.55;
+}
+
+/* ── 세로 호흡 — 한 개념과 다음 개념 사이 큰 여백 ── */
+.breath-sm { height: 36px; }
+.breath { height: 64px; }
+.breath-lg { height: 96px; }
+
+/* Objective box */
+.obj-box {
+  background: var(--bg);
+  border-left: 3px solid var(--p);
+  padding: 24px 28px; margin: 8px 0 0;
+}
+.obj-box h4 {
+  font-size: 12px; color: var(--p);
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 12px; font-weight: 700;
+}
+.obj-box li {
+  font-size: 14px; color: var(--dk);
+  padding: 6px 0 6px 18px;
+  position: relative; list-style: none;
+  line-height: 1.7;
+}
+.obj-box li::before {
+  content: '●'; position: absolute; left: 0;
+  color: var(--p); font-size: 9px; top: 13px;
+}
+.obj-box li b { color: var(--bk); font-weight: 700; }
+
+/* Heading in module body */
+.h-lead {
+  font-size: 19px; font-weight: 700;
+  color: var(--bk);
+  margin: 0 0 16px;
+  padding-left: 12px;
+  border-left: 4px solid var(--accent);
+}
+.p-lead {
+  font-size: 15px; color: var(--dk);
+  margin: 0 0 24px;
+  line-height: 1.75;
+  max-width: 760px;
+}
+.p-lead b { color: var(--bk); }
+
+/* ── 시각 다이어그램 컨테이너 ── */
+.visual {
+  margin: 0;
+  padding: 28px;
+  background: var(--w);
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+}
+.visual.dark { background: var(--bk); border-color: var(--bk); }
+.visual.soft { background: var(--bg-2); }
+.visual.bordered-strong { border: 2px solid var(--bd); }
+.visual-caption {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--md);
+  text-align: center;
+  line-height: 1.6;
+}
+.visual-caption b { color: var(--bk); }
+.visual-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--p);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+/* ── Big concept callout (한 개념 한 화면) ── */
+.spotlight {
+  margin: 0;
+  padding: 48px 40px;
+  background: linear-gradient(180deg, var(--p-soft) 0%, #FFF 80%);
+  border: 1px solid var(--p-soft-2);
+  border-radius: 8px;
+  text-align: center;
+}
+.spotlight .sp-eyebrow {
+  font-size: 11px; color: var(--p);
+  font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; margin-bottom: 14px;
+}
+.spotlight .sp-headline {
+  font-size: 26px; font-weight: 700;
+  color: var(--bk); line-height: 1.35;
+  letter-spacing: -.01em; margin-bottom: 16px;
+}
+.spotlight .sp-headline em {
+  font-style: normal;
+  background: var(--p);
+  color: var(--w);
+  padding: 0 10px;
+  border-radius: 3px;
+}
+.spotlight .sp-detail {
+  font-size: 14px; color: var(--md);
+  line-height: 1.7; max-width: 620px;
+  margin: 0 auto;
+}
+
+/* ── 3요소 공식 시각화 (PART 02 핵심) ── */
+.formula-grid {
+  display: grid;
+  grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1.1fr;
+  gap: 0;
+  align-items: stretch;
+  margin: 0;
+}
+.formula-card {
+  background: var(--w);
+  border: 1px solid var(--bd);
+  border-top: 4px solid;
+  border-radius: 4px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.formula-card.f1 { border-top-color: #1A1A1A; }
+.formula-card.f2 { border-top-color: var(--p); }
+.formula-card.f3 { border-top-color: var(--g); }
+.formula-card.fr {
+  background: var(--bk);
+  border-color: var(--bk);
+  color: var(--w);
+}
+.formula-card .fc-no {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--lt);
+  margin-bottom: 10px;
+}
+.formula-card.fr .fc-no { color: var(--p2); }
+.formula-card .fc-name {
+  font-size: 18px; font-weight: 700;
+  color: var(--bk);
+  margin-bottom: 4px;
+  letter-spacing: -.005em;
+}
+.formula-card.fr .fc-name { color: var(--w); font-size: 19px; }
+.formula-card .fc-sub {
+  font-size: 12px; color: var(--md);
+  margin-bottom: 14px;
+}
+.formula-card.fr .fc-sub { color: rgba(255,255,255,.6); }
+.formula-card .fc-eg {
+  background: var(--bg);
+  border-radius: 3px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--dk);
+  line-height: 1.55;
+  margin-top: auto;
+}
+.formula-card.fr .fc-eg {
+  background: rgba(255,255,255,.08);
+  color: var(--w);
+  border-left: 2px solid var(--p);
+}
+.formula-card .fc-eg b { color: var(--bk); }
+.formula-card.fr .fc-eg b { color: var(--p2); }
+.formula-op {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px; font-weight: 300;
+  color: var(--lt);
+}
+.formula-op.equal { color: var(--p); font-weight: 700; }
+
+/* ── Before/After 비교 (좌우 분할) ── */
+.split-vis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 0;
+}
+.split-card {
+  background: var(--w);
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+}
+.split-card.bad { border-top: 3px solid var(--r); }
+.split-card.good { border-top: 3px solid var(--g); }
+.split-card .sv-tag {
+  display: inline-block;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  margin-bottom: 12px;
+  align-self: flex-start;
+}
+.split-card.bad .sv-tag { background: var(--r-bg); color: var(--r); }
+.split-card.good .sv-tag { background: var(--g-bg); color: var(--g); }
+.split-card .sv-name {
+  font-size: 16px; font-weight: 700;
+  color: var(--bk); margin-bottom: 14px;
+  line-height: 1.4;
+}
+.split-card .sv-prompt {
+  background: var(--bg);
+  padding: 12px 14px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: var(--dk);
+  font-family: 'Consolas', monospace;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+.split-card .sv-arrow {
+  text-align: center;
+  font-size: 18px;
+  color: var(--lt);
+  margin: 4px 0 10px;
+}
+.split-card .sv-result {
+  background: var(--bg-2);
+  padding: 12px 14px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: var(--dk);
+  line-height: 1.6;
+}
+.split-card.bad .sv-result { background: #FFF5F5; color: #7A1E1E; }
+.split-card.good .sv-result { background: var(--g-bg); color: #1B5E20; }
+.split-card .sv-result ul {
+  margin: 0; padding-left: 16px;
+  font-size: 12.5px; line-height: 1.7;
+}
+
+/* Part header */
+.part-header {
+  background: linear-gradient(135deg, #FFF3E6 0%, #FCF7F2 100%);
+  border-left: 4px solid var(--p);
+  padding: 22px 28px;
+  margin: 0;
+}
+.part-header h3 { font-size: 19px; font-weight: 700; color: var(--bk); }
+.part-header p { font-size: 14px; color: var(--md); margin-top: 6px; }
+
+/* Tip / Note / Warn boxes */
+.tip-box, .note-box, .warn-box {
+  padding: 18px 24px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  border-radius: 4px;
+}
+.tip-box { background: #FFF8E1; border-left: 3px solid #FFB300; color: #6D4C00; }
+.tip-box strong { color: #E65100; }
+.note-box { background: var(--bg); color: var(--md); }
+.note-box strong { color: var(--dk); }
+.warn-box { background: var(--r-bg); border-left: 3px solid #E53935; color: #7A1E1E; }
+.warn-box strong { color: #B71C1C; }
+
+/* Prompt block */
+.prompt-block {
+  position: relative;
+  background: #141822;
+  border-radius: 6px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #252B3A;
+}
+.prompt-header {
+  display: flex; justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: #1E2433;
+  border-bottom: 1px solid #2A3142;
+}
+.prompt-label { font-size: 11px; color: var(--p2); font-weight: 700; letter-spacing: .5px; }
+.copy-btn {
+  background: transparent; border: 1px solid #555;
+  color: #aaa; padding: 3px 10px;
+  font-size: 11px; cursor: pointer;
+  border-radius: 3px; font-family: inherit;
+  transition: all 0.2s;
+}
+.copy-btn:hover { border-color: var(--p2); color: var(--p2); }
+.copy-btn.copied { border-color: #4CAF50; color: #4CAF50; }
+.prompt-body {
+  padding: 20px 22px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 13px; color: #E0E0E0;
+  line-height: 1.85;
+  white-space: pre-wrap; word-break: break-word;
+  overflow-x: auto;
+  max-height: 640px; overflow-y: auto;
+}
+.prompt-body .hl { color: #FFD369; }
+.prompt-body .hl2 { color: #80D8FF; }
+.prompt-body .mute { color: #888; }
+
+/* Info grid */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin: 0;
+}
+.info-card {
+  background: var(--w);
+  border: 1px solid var(--bd);
+  padding: 24px;
+  border-radius: 6px;
+}
+.info-card h5 { font-size: 15px; font-weight: 700; color: var(--bk); margin-bottom: 10px; line-height: 1.4; }
+.info-card h5 em { font-style: normal; color: var(--p); font-size: 11px; margin-right: 6px; letter-spacing: .5px; }
+.info-card p { font-size: 13.5px; color: var(--md); line-height: 1.7; }
+.info-card p b { color: var(--bk); }
+
+/* 2x2 중앙정렬 변형 */
+.info-grid-2x2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.info-grid-2x2 .info-card {
+  text-align: center;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.info-grid-2x2 .info-card h5 {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.info-grid-2x2 .info-card h5 em {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  padding: 3px 10px;
+  background: var(--p-soft);
+  border-radius: 999px;
+}
+.info-grid-2x2 .info-card p { text-align: center; max-width: 280px; }
+@media (max-width: 680px) {
+  .info-grid-2x2 { grid-template-columns: 1fr; max-width: 100%; }
+}
+
+/* Comparison table */
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 13px;
+}
+.comp-table th, .comp-table td {
+  border: 1px solid var(--bd);
+  padding: 12px 14px;
+  text-align: left; vertical-align: top;
+}
+.comp-table th {
+  background: var(--bg); color: var(--bk);
+  font-weight: 700; font-size: 12px;
+}
+.comp-table td code {
+  background: var(--p-soft); color: var(--p);
+  padding: 1px 5px; border-radius: 3px;
+  font-size: 12px;
+}
+
+/* Self-check */
+.selfcheck {
+  background: var(--bg-2);
+  border: 1px dashed var(--bd);
+  padding: 22px 26px; margin: 0;
+  border-radius: 4px;
+  font-size: 13.5px; color: var(--dk);
+}
+.selfcheck h5 {
+  font-size: 12px; color: var(--p);
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: .5px; margin-bottom: 14px;
+}
+.selfcheck li {
+  list-style: none;
+  padding: 6px 0 6px 26px;
+  position: relative; line-height: 1.7;
+}
+.selfcheck li::before {
+  content: '☐'; position: absolute; left: 0;
+  color: var(--md); font-size: 14px;
+}
+
+/* Resource card */
+.resource {
+  background: #FFF8F2;
+  border: 1px solid #FFD9B3;
+  border-left: 4px solid var(--p);
+  border-radius: 4px;
+  padding: 22px 26px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  gap: 22px;
+  align-items: center;
+}
+.resource-icon {
+  width: 60px; height: 60px;
+  background: var(--w);
+  border: 1px solid #FFD9B3;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px; border-radius: 4px;
+}
+.resource-icon .ri-emoji { font-size: 20px; }
+.resource-icon .ri-ext { font-size: 9px; font-weight: 700; color: var(--p); letter-spacing: .8px; }
+.resource-text .r-meta {
+  font-size: 10px; font-weight: 700;
+  color: var(--p); letter-spacing: 1px;
+  margin-bottom: 4px; text-transform: uppercase;
+}
+.resource-text strong { display: block; font-size: 16px; font-weight: 700; color: var(--bk); margin-bottom: 4px; }
+.resource-text p { font-size: 13px; color: var(--md); line-height: 1.65; margin: 0; }
+.resource-btn {
+  background: var(--bk); color: var(--w);
+  font-size: 12px; font-weight: 700;
+  text-decoration: none;
+  padding: 12px 22px;
+  border-radius: 3px;
+  letter-spacing: .5px;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.resource-btn:hover { background: var(--p); }
+.resource-btn::after { content: ' ↓'; }
+
+/* Sample card */
+.sample {
+  background: var(--g-bg);
+  border: 1px solid var(--g-bd);
+  border-left: 4px solid var(--g);
+  border-radius: 4px;
+  padding: 22px 26px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  gap: 22px;
+  align-items: center;
+}
+.sample-icon {
+  width: 60px; height: 60px;
+  background: var(--w);
+  border: 1px solid var(--g-bd);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px; border-radius: 4px;
+}
+.sample-icon .si-emoji { font-size: 20px; }
+.sample-icon .si-ext { font-size: 9px; font-weight: 700; color: var(--g); letter-spacing: .8px; }
+.sample-text .s-meta {
+  font-size: 10px; font-weight: 700;
+  color: var(--g); letter-spacing: 1px;
+  margin-bottom: 4px; text-transform: uppercase;
+}
+.sample-text strong { display: block; font-size: 16px; font-weight: 700; color: var(--bk); margin-bottom: 4px; }
+.sample-text p { font-size: 13px; color: var(--md); line-height: 1.65; margin: 0; }
+.sample-btn {
+  background: var(--g); color: var(--w);
+  font-size: 12px; font-weight: 700;
+  text-decoration: none;
+  padding: 12px 22px;
+  border-radius: 3px;
+  letter-spacing: .5px;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.sample-btn:hover { background: #1B5E20; }
+.sample-btn::after { content: ' ↓'; }
+
+/* Mock artifact preview */
+.mock-doc {
+  background: var(--w);
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  padding: 32px 36px;
+  margin: 0;
+  position: relative;
+}
+.mock-doc::before {
+  content: 'After · 실제 출력 예시';
+  position: absolute; top: -10px; left: 22px;
+  background: var(--p); color: var(--w);
+  font-size: 10px; font-weight: 700;
+  padding: 4px 12px;
+  letter-spacing: .8px;
+  border-radius: 3px;
+}
+.mock-doc-head {
+  border-bottom: 2px solid var(--bk);
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+  display: flex; justify-content: space-between;
+  align-items: flex-start; gap: 16px;
+}
+.mock-doc-head h4 { font-size: 19px; font-weight: 700; color: var(--bk); line-height: 1.35; }
+.mock-doc-meta { font-size: 11px; color: var(--md); text-align: right; white-space: nowrap; line-height: 1.6; }
+.mock-doc-meta b { color: var(--bk); }
+.mock-row { margin-bottom: 20px; }
+.mock-row:last-child { margin-bottom: 0; }
+.mock-row-label {
+  display: inline-block;
+  font-size: 11px; font-weight: 700;
+  color: var(--p);
+  background: var(--p-soft);
+  padding: 4px 10px; border-radius: 3px;
+  margin-bottom: 10px;
+  letter-spacing: .3px;
+}
+.mock-row p { font-size: 14px; color: var(--dk); margin: 0; line-height: 1.7; }
+.mock-row p.lead { font-weight: 600; color: var(--bk); }
+.mock-row ul, .mock-row ol {
+  padding-left: 20px; font-size: 13.5px;
+  color: var(--dk); margin: 0; line-height: 1.75;
+}
+.mock-row li { margin-bottom: 5px; }
+.mock-row li b { color: var(--bk); }
+.mock-row .src { color: var(--lt); font-size: 11.5px; }
+
+/* Slide deck (PPT preview) */
+.deck {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 0;
+}
+.slide-card {
+  background: var(--w);
+  border: 1px solid var(--bd);
+  border-top: 3px solid var(--p);
+  border-radius: 4px;
+  padding: 16px;
+  font-size: 12px;
+}
+.slide-no { font-size: 10px; font-weight: 700; color: var(--p); letter-spacing: .8px; margin-bottom: 6px; }
+.slide-card h6 { font-size: 13px; font-weight: 700; color: var(--bk); margin-bottom: 10px; line-height: 1.4; }
+.slide-card ul { padding: 0; list-style: none; margin: 0 0 12px; }
+.slide-card li { font-size: 11.5px; color: var(--dk); padding: 2px 0 2px 12px; position: relative; line-height: 1.5; }
+.slide-card li::before { content: '•'; position: absolute; left: 0; color: var(--p); }
+.slide-card li .src { color: var(--lt); font-size: 10px; }
+.slide-note {
+  background: var(--bg); padding: 8px 10px;
+  font-size: 11px; color: var(--md);
+  border-left: 2px solid var(--p);
+  border-radius: 0 3px 3px 0;
+  line-height: 1.55;
+}
+.slide-note b { color: var(--bk); display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
+
+/* Markdown output preview */
+.md-output {
+  background: #141822;
+  border-radius: 6px;
+  padding: 26px 30px;
+  margin: 0;
+  color: #E0E0E0;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.9;
+  border: 1px solid #252B3A;
+  position: relative;
+}
+.md-output::before {
+  content: '📄 마크다운 정리 결과';
+  position: absolute; top: -10px; left: 20px;
+  background: #1E2433; color: var(--p2);
+  font-size: 10px; font-weight: 700;
+  padding: 4px 12px;
+  letter-spacing: .5px;
+  font-family: 'Paperlogy', sans-serif;
+  border-radius: 3px;
+}
+.md-output .h1 {
+  color: var(--w); font-weight: 700;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+  padding-bottom: 6px; margin: 6px 0 14px;
+}
+.md-output .h2 { color: var(--p2); font-weight: 700; font-size: 13px; margin: 16px 0 6px; }
+.md-output .ln { color: #CCC; padding-left: 14px; position: relative; }
+.md-output .ln::before { content: '-'; position: absolute; left: 0; color: #888; }
+.md-output .ln em { font-style: normal; color: #888; font-size: 11px; margin-left: 4px; }
+.md-output .ln .note { color: #FFD369; font-size: 11px; margin-left: 4px; }
+.md-output .ai-add {
+  display: inline-block;
+  background: rgba(243, 111, 33, .22);
+  color: #FFB089;
+  padding: 1px 8px;
+  border-radius: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-left: 6px;
+  letter-spacing: .3px;
+}
+.md-output .blank {
+  color: #FFD369;
+  background: rgba(255, 211, 105, .1);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+.md-output.project-prompt::before { content: '📄 생성된 마스터 프롬프트'; }
+
+/* 마크다운 위계 트리 */
+.md-tree {
+  font-family: 'Consolas', 'Courier New', monospace;
+  margin: 0;
+}
+.md-tree-item {
+  padding: 11px 16px;
+  margin: 4px 0;
+  border-left: 3px solid var(--p);
+  background: var(--bg-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  transition: background 0.2s;
+}
+.md-tree-item:hover { background: #FFF8F2; }
+.md-tree-item .md-tree-syntax { color: var(--p); font-weight: 700; }
+.md-tree-item .md-tree-text {
+  font-family: 'Paperlogy', sans-serif;
+  font-weight: 700;
+  color: var(--bk);
+}
+.md-tree-item .md-tree-label {
+  font-size: 11px;
+  color: var(--lt);
+  font-family: 'Paperlogy', sans-serif;
+  font-weight: 600;
+  letter-spacing: .5px;
+  white-space: nowrap;
+  margin-left: 12px;
+}
+.md-tree-item.lv1 { background: #FFF3E6; }
+.md-tree-item.lv1 .md-tree-text { font-size: 18px; }
+.md-tree-item.lv2 { margin-left: 32px; }
+.md-tree-item.lv2 .md-tree-text { font-size: 15px; }
+.md-tree-item.lv3 { margin-left: 64px; }
+.md-tree-item.lv3 .md-tree-text { font-size: 14px; color: var(--dk); }
+.md-tree-item.lv4 {
+  margin-left: 96px;
+  border-left-color: var(--lt);
+  background: #FAFAFA;
+}
+.md-tree-item.lv4 .md-tree-text { font-size: 13px; color: var(--dk); font-weight: 400; }
+
+/* 페이지 이동 — 다음 페이지 CTA */
+.page-nav-bottom {
+  display: flex;
+  justify-content: center;
+  padding: 0 50px 60px;
+}
+.next-page-btn {
+  display: block;
+  background: linear-gradient(135deg, #2B1810 0%, #C24E12 60%, #F36F21 100%);
+  color: var(--w);
+  text-decoration: none;
+  padding: 28px 56px 26px 38px;
+  border-radius: 10px;
+  min-width: 420px;
+  max-width: 520px;
+  text-align: left;
+  box-shadow: 0 12px 32px rgba(243,111,33,.25);
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.next-page-btn::after {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  right: 24px;
+  transform: translateY(-50%);
+  font-size: 28px;
+  color: rgba(255,255,255,.4);
+  transition: transform 0.2s, color 0.2s;
+}
+.next-page-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(243,111,33,.36);
+}
+.next-page-btn:hover::after {
+  transform: translateY(-50%) translateX(4px);
+  color: var(--w);
+}
+.next-page-meta {
+  font-size: 11px;
+  color: #FFD9B3;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.next-page-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -.01em;
+  padding-right: 40px;
+}
+.next-page-desc {
+  font-size: 13px;
+  color: rgba(255,255,255,.85);
+  line-height: 1.6;
+  padding-right: 40px;
+}
+
+/* 사이드바 하단 실습편 이동 버튼 */
+.sidebar-next-page {
+  display: block;
+  margin: 18px 14px 8px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #C24E12, #F36F21);
+  color: var(--w);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 14px rgba(243,111,33,.32);
+  position: relative;
+}
+.sidebar-next-page:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(243,111,33,.45);
+}
+.sidebar-next-page::after {
+  content: "→";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: rgba(255,255,255,.7);
+}
+.snp-meta {
+  font-size: 10px;
+  color: #FFD9B3;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-bottom: 3px;
+}
+.snp-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -.005em;
+}
+
+@media (max-width: 900px) {
+  .page-nav-bottom { padding: 0 22px 32px; justify-content: center; }
+  .next-page-btn { min-width: 0; width: 100%; }
+}
+
+/* 채팅 시뮬레이션 (자산화 PART 07) */
+.chat-mock {
+  background: #F5F5F5;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin: 0;
+}
+.chat-history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 8px;
+  opacity: 0.5;
+  filter: grayscale(0.3);
+}
+.chat-msg {
+  display: flex;
+  gap: 10px;
+  max-width: 78%;
+  font-size: 13px;
+}
+.chat-msg.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.chat-msg.ai { align-self: flex-start; }
+.chat-bubble {
+  background: var(--w);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: var(--dk);
+  line-height: 1.6;
+}
+.chat-msg.user .chat-bubble {
+  background: #DDE7F0;
+  border-color: #C0D0E0;
+  border-radius: 12px 12px 4px 12px;
+}
+.chat-msg.ai .chat-bubble {
+  background: var(--w);
+  border-radius: 12px 12px 12px 4px;
+}
+.chat-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--w);
+}
+.chat-msg.user .chat-avatar { background: #2D5878; }
+.chat-msg.ai .chat-avatar { background: var(--bk); }
+.chat-divider {
+  text-align: center;
+  font-size: 11px;
+  color: var(--lt);
+  letter-spacing: .8px;
+  padding: 18px 0 14px;
+  position: relative;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.chat-divider::before,
+.chat-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 28%;
+  height: 1px;
+  background: var(--bd);
+}
+.chat-divider::before { left: 0; }
+.chat-divider::after { right: 0; }
+.chat-final { display: flex; flex-direction: column; gap: 14px; }
+.chat-final .chat-msg { max-width: 85%; }
+.chat-final .chat-msg.user .chat-bubble {
+  background: linear-gradient(135deg, #FFF3E6, #FFE0CC);
+  border: 1.5px solid var(--p);
+  font-size: 14px;
+  color: var(--bk);
+  box-shadow: 0 4px 14px rgba(243,111,33,.18);
+}
+.chat-final .chat-msg.ai .chat-bubble {
+  background: linear-gradient(180deg, #1E1815 0%, #221A16 100%);
+  border-color: #1A1A1A;
+  color: #E0DDD9;
+  padding: 18px 22px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.15);
+}
+.extracted-title {
+  color: #FF8B45;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+  padding-bottom: 8px;
+}
+.extracted-h1 {
+  color: var(--w);
+  font-weight: 700;
+  font-size: 14px;
+  margin: 4px 0 10px;
+  font-family: 'Consolas', monospace;
+}
+.extracted-h2 {
+  color: #FFB089;
+  font-weight: 700;
+  font-size: 12.5px;
+  margin: 12px 0 4px;
+  font-family: 'Consolas', monospace;
+}
+.extracted-ln {
+  font-size: 12px;
+  color: #C8C5C1;
+  padding-left: 14px;
+  position: relative;
+  margin: 3px 0;
+  line-height: 1.6;
+  font-family: 'Consolas', monospace;
+}
+.extracted-ln::before {
+  content: "-";
+  position: absolute;
+  left: 0;
+  color: #888;
+}
+
+/* 단계 흐름 (3-step horizontal) */
+.step-flow {
+  display: grid;
+  grid-template-columns: 1fr 32px 1fr 32px 1fr;
+  gap: 0;
+  align-items: stretch;
+}
+.step-card {
+  background: var(--w);
+  border: 1px solid var(--bd);
+  border-top: 3px solid var(--p);
+  border-radius: 6px;
+  padding: 22px 22px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.step-card .step-num {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--p);
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+}
+.step-card h4 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--bk);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.step-card p {
+  font-size: 12.5px;
+  color: var(--md);
+  line-height: 1.65;
+  margin: 0;
+}
+.step-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--lt);
+  font-weight: 300;
+}
+@media (max-width: 900px) {
+  .step-flow { grid-template-columns: 1fr; gap: 12px; }
+  .step-arrow { display: none; }
+}
+
+/* GPTs 사이드바 미리보기 */
+.gpts-showcase {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 40px;
+  align-items: center;
+  margin: 0;
+}
+.gpts-list {
+  background: var(--w);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 18px 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.08);
+}
+.gpts-header {
+  font-size: 12px;
+  color: var(--lt);
+  padding: 4px 10px 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.gpts-header::after {
+  content: "▾";
+  font-size: 10px;
+}
+.gpts-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--bk);
+  transition: background 0.15s;
+}
+.gpts-item:hover { background: #F5F5F5; }
+.gpts-icon {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  color: #fff;
+  font-weight: 700;
+}
+.gpts-icon.i1 { background: radial-gradient(circle at 30% 30%, #8B6F47, #4A2E14); }
+.gpts-icon.i2 { background: linear-gradient(135deg, #8B4513, #3D1F08); }
+.gpts-icon.i3 { background: linear-gradient(135deg, #4A4036, #1F1A14); }
+.gpts-icon.i4 { background: linear-gradient(135deg, #DDA853, #8B5E1E); }
+.gpts-icon.i5, .gpts-icon.i6 {
+  background: var(--w);
+  border: 1.5px solid var(--bd);
+  color: var(--md);
+}
+.gpts-name {
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gpts-detail h4 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--bk);
+  margin-bottom: 12px;
+}
+.gpts-detail p {
+  font-size: 14px;
+  color: var(--dk);
+  line-height: 1.75;
+  margin: 0 0 14px;
+}
+.gpts-detail .gpts-uses {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+}
+.gpts-detail .gpts-uses li {
+  padding: 4px 0 4px 16px;
+  position: relative;
+  font-size: 13px;
+  color: var(--md);
+  line-height: 1.55;
+}
+.gpts-detail .gpts-uses li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: var(--p);
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .gpts-showcase { grid-template-columns: 1fr; gap: 28px; }
+  .gpts-list { max-width: 360px; margin: 0 auto; }
+}
+
+/* 실제 문서 렌더링 미리보기 (다크 페이퍼) */
+.doc-preview {
+  background: linear-gradient(180deg, #1E1815 0%, #221A16 100%);
+  border-radius: 8px;
+  padding: 50px 54px;
+  color: #E0DDD9;
+  border: 1px solid #2A211C;
+  box-shadow: 0 20px 40px rgba(0,0,0,.18);
+  margin: 0;
+  position: relative;
+}
+.doc-preview::before {
+  content: '📄 실제 문서 렌더링 결과';
+  position: absolute;
+  top: -10px; left: 22px;
+  background: var(--bk);
+  color: #FF8B45;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 12px;
+  letter-spacing: .5px;
+  border-radius: 3px;
+  font-family: 'Paperlogy', sans-serif;
+}
+.doc-preview .doc-cat {
+  color: #FF8B45;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: .5px;
+}
+.doc-preview .doc-h1 {
+  color: #FFFFFF;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  margin: 0 0 36px;
+  line-height: 1.2;
+}
+.doc-preview .doc-summary {
+  background: rgba(243, 111, 33, .10);
+  border: 1px solid rgba(243, 111, 33, .35);
+  padding: 20px 24px;
+  border-radius: 5px;
+  margin: 0 0 36px;
+}
+.doc-preview .doc-summary-label {
+  color: #FF8B45;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: .3px;
+}
+.doc-preview .doc-summary p {
+  color: #D5D2CE;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0;
+}
+.doc-preview .doc-h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 28px 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+.doc-preview .doc-h2 .doc-num {
+  color: #FF8B45;
+  margin-right: 6px;
+}
+.doc-preview .doc-body {
+  color: #C8C5C1;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0 0 12px;
+}
+.doc-preview .doc-h3 {
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 18px 0 12px;
+}
+.doc-preview .doc-list {
+  list-style: none;
+  padding: 0 0 0 8px;
+  margin: 0 0 16px;
+}
+.doc-preview .doc-list li {
+  position: relative;
+  padding: 6px 0 6px 20px;
+  color: #C8C5C1;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.doc-preview .doc-list li::before {
+  content: "·";
+  color: #FF8B45;
+  position: absolute;
+  left: 0;
+  font-size: 22px;
+  line-height: 1;
+  top: 7px;
+  font-weight: 900;
+}
+@media (max-width: 680px) {
+  .doc-preview { padding: 32px 26px; }
+  .doc-preview .doc-h1 { font-size: 26px; }
+  .doc-preview .doc-h2 { font-size: 18px; }
+}
+
+/* 출처 신뢰도 스케일 */
+.trust-scale { display: grid; gap: 10px; margin: 0; }
+.trust-row {
+  display: grid;
+  grid-template-columns: 60px 220px 1fr 240px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 4px;
+}
+.trust-stars { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+.trust-name { font-weight: 700; color: var(--bk); font-size: 14px; }
+.trust-bar-wrap {
+  height: 14px;
+  background: rgba(0,0,0,.06);
+  border-radius: 2px;
+  position: relative;
+}
+.trust-bar { height: 100%; border-radius: 2px; }
+.trust-eg { font-size: 12.5px; color: var(--md); }
+.trust-row.high { background: #E8F5E9; }
+.trust-row.high .trust-stars { color: var(--g); }
+.trust-row.high .trust-bar { background: var(--g); width: 95%; }
+.trust-row.mid { background: #FFF8E1; }
+.trust-row.mid .trust-stars { color: #F57F17; }
+.trust-row.mid .trust-bar { background: #F57F17; width: 60%; }
+.trust-row.low { background: #FFEBEE; }
+.trust-row.low .trust-stars { color: var(--r); }
+.trust-row.low .trust-bar { background: var(--r); width: 25%; }
+@media (max-width: 900px) {
+  .trust-row { grid-template-columns: 60px 1fr; gap: 8px; }
+  .trust-bar-wrap, .trust-eg { grid-column: 1 / -1; }
+}
+
+/* 인라인 코드 */
+p code, li code, td code {
+  background: #FFF3E6;
+  color: var(--p);
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-weight: 600;
+}
+
+/* ── Footer ── */
+.footer {
+  background: var(--bk);
+  padding: 36px 60px;
+  display: flex; justify-content: space-between;
+  align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.footer p { font-size: 12px; color: rgba(255,255,255,.5); }
+.footer span { color: var(--w); font-weight: 500; }
+
+/* Sidebar overlay (mobile) */
+.sidebar-overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 999;
+}
+.sidebar-overlay.show { display: block; }
+
+/* Print */
+@media print {
+  .sidebar, .hamburger { display: none !important; }
+  .main { margin-left: 0 !important; max-width: 100%; }
+  .hero, .module { padding: 32px 30px; }
+  .module { page-break-inside: avoid; }
+  .prompt-block { border: 1px solid #ccc; break-inside: avoid; }
+  .copy-btn, .resource-btn, .sample-btn { display: none; }
+  .breath, .breath-lg { height: 24px; }
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .main { max-width: 100%; margin-left: calc(var(--sidebar-w) + 0px); }
+  .hero { padding: 60px 40px; }
+  .hero h1 { font-size: 36px; }
+  .module { padding: 60px 40px; }
+  .timetable { grid-template-columns: repeat(4, 1fr); }
+  .timetable .tt-item:nth-child(4) { border-right: none; }
+  .timetable .tt-item:nth-child(n+5) { border-top: 1px solid var(--bd); }
+  .deck { grid-template-columns: repeat(2, 1fr); }
+  .formula-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+  .formula-op { display: none; }
+  .formula-card.fr { grid-column: 1 / -1; }
+}
+
+/* Mobile */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); width: 86%; max-width: 320px; }
+  .sidebar.open { transform: translateX(0); }
+  .hamburger { display: block; }
+  .main { margin-left: 0 !important; max-width: 100%; }
+  .hero { padding: 48px 24px; }
+  .hero h1 { font-size: 28px; line-height: 1.3; }
+  .hero-sub { font-size: 15px; }
+  .hero-meta { flex-direction: column; gap: 10px; padding-top: 18px; }
+  .module { padding: 48px 22px; }
+  .mod-title { font-size: 22px; }
+  .mod-title small { font-size: 13.5px; }
+  .h-lead { font-size: 17px; }
+  .timetable { grid-template-columns: repeat(2, 1fr); }
+  .timetable .tt-item { border-right: 1px solid var(--bd); border-bottom: 1px solid var(--bd); }
+  .info-grid { grid-template-columns: 1fr; }
+  .comp-table { font-size: 12px; }
+  .comp-table th, .comp-table td { padding: 10px 10px; }
+  .prompt-body { font-size: 12px; padding: 14px; line-height: 1.7; }
+  .resource, .sample { grid-template-columns: 48px 1fr; row-gap: 14px; }
+  .resource-icon, .sample-icon { width: 48px; height: 48px; }
+  .resource-btn, .sample-btn { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
+  .deck { grid-template-columns: 1fr; }
+  .mock-doc { padding: 22px 24px; }
+  .mock-doc-head { flex-direction: column; gap: 8px; }
+  .spotlight { padding: 36px 24px; }
+  .spotlight .sp-headline { font-size: 20px; }
+  .split-vis { grid-template-columns: 1fr; }
+  .formula-grid { grid-template-columns: 1fr; }
+  .formula-card.fr { grid-column: auto; }
+  .visual { padding: 22px; }
+  .breath-lg { height: 56px; }
+  .breath { height: 40px; }
+  .footer { padding: 24px 22px; flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+@media (max-width: 480px) {
+  .hero h1 { font-size: 24px; }
+  .mod-title { font-size: 20px; }
+  .module { padding: 36px 16px; }
+  .hero { padding: 36px 18px; }
+}
+</style>
+</head>
+<body>
+
+<button class="hamburger" id="hamburgerBtn" aria-label="메뉴">&#9776;</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-badge">2H 압축 · AI PROMPT</div>
+    <div class="sidebar-title"><em>프롬프트 엔지니어링</em><br>2시간 압축 핵심본</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-module">Overview</div>
+    <a href="#hero">교육 개요</a>
+    <a href="#timetable">4 PART 한눈에</a>
+    <a href="#p1" class="nav-head">PART 1 · 3요소</a>
+    <a href="#p1-pain" class="sub">&#8226; 김대리의 한 줄 시도</a>
+    <a href="#p1-formula" class="sub">&#8226; 3요소 공식</a>
+    <a href="#p1-compare" class="sub">&#8226; Before / After 라이브</a>
+    <a href="#p2" class="nav-head">PART 2 · 마크다운</a>
+    <a href="#p2-md" class="sub">&#8226; AI 입력 장치</a>
+    <a href="#p2-research" class="sub">&#8226; 리서치 결과 정리</a>
+    <a href="#p2-museum" class="sub">&#8226; 환각 사례</a>
+    <a href="#p3" class="nav-head">PART 3 · 마스터프롬프트</a>
+    <a href="#p3-why" class="sub">&#8226; 쓰지 말고 요청하라</a>
+    <a href="#p3-request" class="sub">&#8226; AI 보강 매직</a>
+    <a href="#p4" class="nav-head">PART 4 · GPTs 자산화</a>
+    <a href="#p4-build" class="sub">&#8226; 3단계 구축</a>
+    <a href="#p4-next" class="sub">&#8226; 다음엔 한 줄로</a>
+  </div>
+  <div class="sidebar-footer">
+    <div style="font-size:15px; color:#fff; font-weight:700; margin-bottom:8px;">&copy; 한국GPT협회</div>
+    <div>02-562-1552</div>
+    <div>GPT@Rnbdp.com</div>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-badge">AI 실무 활용교육 · 2시간 압축 핵심본</div>
+  <h1>프롬프트 엔지니어링 &mdash; 핵심만 빠르게</h1>
+  <div class="hero-sub">
+    같은 AI라도 <b>입력이 다르면 결과가 다릅니다.</b><br>
+    김대리의 한 줄 시도부터 GPTs 자산화까지, <b>4 PART로 압축</b>한 핵심 흐름.
+  </div>
+  <div class="hero-meta">
+    <div class="hero-meta-item">대상 <span>경력사원</span></div>
+    <div class="hero-meta-item">구성 <span>총 4개 PART</span></div>
+    <div class="hero-meta-item">도구 <span>ChatGPT Plus</span></div>
+    <div class="hero-meta-item">초점 <span>3요소 · 마크다운 · 마스터 · GPTs</span></div>
+  </div>
+</section>
+
+<!-- TIMETABLE -->
+<div class="timetable" id="timetable" style="grid-template-columns: repeat(4,1fr);">
+  <div class="tt-item"><div class="tt-time">PART 1</div><div class="tt-title">3요소</div><div class="tt-data">지시 · 맥락 · 퓨샷</div></div>
+  <div class="tt-item"><div class="tt-time">PART 2</div><div class="tt-title">마크다운</div><div class="tt-data">AI 입력 장치 + 환각 사례</div></div>
+  <div class="tt-item"><div class="tt-time">PART 3</div><div class="tt-title">마스터프롬프트</div><div class="tt-data">AI에 만들어 달라고 요청</div></div>
+  <div class="tt-item"><div class="tt-time">PART 4</div><div class="tt-title">GPTs 자산화</div><div class="tt-data">다음엔 한 줄로 재실행</div></div>
+</div>
+
+
+<!-- ============================================================
+     PART 1 · 김대리의 한 줄 → 3요소
+============================================================ -->
+<section class="module" id="p1">
+  <div class="mod-head">
+    <span class="mod-num">PART 1</span>
+    <span class="mod-time">한 줄 &rarr; 3요소</span>
+  </div>
+  <h2 class="mod-title">"보고서 써줘" 한 줄로는 본부 회의에 못 가져갑니다<small>김대리의 한 줄 시도가 어디서 막히는지 직접 부딪힌 뒤, 3요소 공식으로 한 번에 해결합니다</small></h2>
+
+  <div class="breath-lg"></div>
+
+  <!-- 1-1. 페인포인트 hook -->
+  <h3 class="h-lead" id="p1-pain">1-1. 김대리의 미션 &mdash; 오늘 마감, 자리에 돌아왔다</h3>
+  <p class="p-lead">당신은 자사 영업본부의 <b>경력입사 3개월차 김대리</b>입니다. 영업 주간회의에서 박본부장이 다음과 같이 지시했습니다.</p>
+
+  <div class="prompt-block">
+    <div class="prompt-header"><span class="prompt-label">박본부장 지시</span></div>
+<div class="prompt-body">지난 분기 신규 매출이 -15% 부진했어. 다음 주 본부 회의까지 <b>신규 거래처 후보 3곳을 발굴하고 전략 보고서</b>를 가져와. <b>fit 평가 · 접근 전략 · 리스크 대응</b> 이 세 가지가 핵심이야.</div>
+  </div>
+
+  <div class="breath"></div>
+
+  <p class="p-lead">자리에 돌아온 김대리, ChatGPT 창을 열고 평소처럼 한 줄로 던집니다.</p>
+
+  <div class="prompt-block">
+    <div class="prompt-header"><span class="prompt-label">PROMPT &mdash; 김대리의 첫 시도</span></div>
+<div class="prompt-body">신규 거래처 발굴 전략 보고서 작성해줘.</div>
+  </div>
+
+  <div class="breath"></div>
+
+  <div class="visual" style="background:#FFF5F5; border-color:#FCA5A5;">
+    <div class="visual-title" style="color:#B71C1C;">AI 응답 (요약) &mdash; 일반론만 가득</div>
+    <div style="background:#FFF; border:1px dashed #FCA5A5; border-radius:4px; padding:18px 22px; font-size:14px; line-height:1.85; color:#1A1A1A;">
+      1. 시장 분석을 통해 잠재 고객을 발굴합니다.<br>
+      2. 자사 강점을 분석하여 차별화 포인트를 도출합니다.<br>
+      3. 영업 채널을 다각화하여 접근합니다.<br>
+      <br>
+      <span style="color:#B71C1C; font-weight:700;">▸ 어디서나 볼 법한 일반론. 후보 거래처 0곳. 박본부장에게 가져가면 반려 확정.</span>
+    </div>
+  </div>
+
+  <div class="breath-lg"></div>
+
+  <!-- 1-2. 3요소 공식 -->
+  <h3 class="h-lead" id="p1-formula">1-2. 3요소 공식 &mdash; 한 줄의 한계를 한 번에 해결</h3>
+  <p class="p-lead">한 줄 프롬프트가 평범한 이유는 AI가 부족해서가 아니라, <b>판단 기준을 안 줬기 때문</b>입니다. 좋은 프롬프트는 3요소의 묶음입니다.</p>
+
+  <div class="visual" style="padding:36px 28px;">
+    <div class="formula-grid">
+      <div class="formula-card f1">
+        <div class="fc-no">01 · INSTRUCTION</div>
+        <div class="fc-name">지시문</div>
+        <div class="fc-sub">무엇을 시킬 것인가</div>
+        <div class="fc-eg"><b>"보고서 1차 구성안을 작성하라"</b><br>역할·산업·목적·양식 명시</div>
+      </div>
+      <div class="formula-op">+</div>
+      <div class="formula-card f2">
+        <div class="fc-no">02 · CONTEXT</div>
+        <div class="fc-name">맥락</div>
+        <div class="fc-sub">어떤 조건에서 만들까</div>
+        <div class="fc-eg"><b>"매출 -15%, 본부 회의 보고용"</b><br>회의록 · KPI · 제약</div>
+      </div>
+      <div class="formula-op">+</div>
+      <div class="formula-card f3">
+        <div class="fc-no">03 · FEW-SHOT</div>
+        <div class="fc-name">퓨샷</div>
+        <div class="fc-sub">어떻게 생긴 결과를 원하나</div>
+        <div class="fc-eg"><b>"이전 분기 보고서 첨부"</b><br>양식 · 문체 · 표 구조</div>
+      </div>
+      <div class="formula-op equal">=</div>
+      <div class="formula-card fr">
+        <div class="fc-no">RESULT</div>
+        <div class="fc-name">보고 가능한 산출물</div>
+        <div class="fc-sub">의도한 양식 + 박본부장 핵심 반영</div>
+        <div class="fc-eg">▸ 7섹션 구조<br>▸ fit · 접근 · 리스크 표시</div>
+      </div>
+    </div>
+    <div class="visual-caption" style="margin-top:22px;">맥락이 빠지면 결과가 가장 크게 흔들립니다. <b>실무에서 가장 자주 빠뜨리는 층이 맥락</b>입니다.</div>
+  </div>
+
+  <div class="breath-lg"></div>
+
+  <!-- 1-3. Before/After -->
+  <h3 class="h-lead" id="p1-compare">1-3. Before / After &mdash; 같은 AI가 어떻게 달라지는가</h3>
+  <p class="p-lead">같은 회사, 같은 주제, 같은 AI. 한 줄과 3요소가 만든 결과를 나란히 놓으면 차이가 한눈에 보입니다.</p>
+
+  <div class="split-vis">
+    <div class="split-card bad">
+      <span class="sv-tag">BEFORE · 한 줄</span>
+      <div class="sv-name">"보고서 써줘"</div>
+      <div class="sv-prompt">한 통짜 줄글</div>
+      <div class="sv-arrow">▼</div>
+      <div class="sv-result">
+        <ul>
+          <li>일반론, 후보 거래처 0곳</li>
+          <li>회사·산업 맥락 없음</li>
+          <li>회사 양식과 무관한 구조</li>
+          <li>반려 확정</li>
+        </ul>
+      </div>
+    </div>
+    <div class="split-card good">
+      <span class="sv-tag">AFTER · 3요소</span>
+      <div class="sv-name">지시 + 맥락 + 퓨샷</div>
+      <div class="sv-prompt">"역할 + 회의록 + 이전 보고서 첨부"</div>
+      <div class="sv-arrow">▼</div>
+      <div class="sv-result">
+        <ul>
+          <li>회사 7섹션 양식 그대로</li>
+          <li>박본부장 핵심 3가지 반영</li>
+          <li>이전 분기 보고서 문체·표 그대로</li>
+          <li>본부 회의 발표 가능 수준</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="breath-lg"></div>
+
+  <div class="spotlight">
+    <div class="sp-eyebrow">PART 1 핵심</div>
+    <div class="sp-headline">프롬프트는 <em>길이가 아니라 채움</em>입니다</div>
+    <div class="sp-detail">지시문 · 맥락 · 퓨샷 — 셋만 채워도 같은 AI가 완전히 다른 결과를 냅니다.</div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     PART 2 · 마크다운 = AI 입력 장치
+============================================================ -->
+<section class="module" id="p2">
+  <div class="mod-head">
+    <span class="mod-num">PART 2</span>
+    <span class="mod-time">마크다운 — AI 입력 장치</span>
+  </div>
+  <h2 class="mod-title">마크다운은 "예쁜 출력 문법"이 아니라 "AI 입력 표지판"입니다<small>자료를 그대로 던지지 말고 위계로 정리해서 던지면 같은 AI가 훨씬 정확하게 답합니다</small></h2>
+
+  <div class="breath-lg"></div>
+
+  <!-- 2-1. 마크다운 = 입력 장치 -->
+  <h3 class="h-lead" id="p2-md">2-1. 출력 문법이 아니라 입력 장치다</h3>
+  <p class="p-lead">마크다운을 학교에서 배우면 보통 <code>#</code>·<code>##</code>·<code>-</code> 같은 출력 문법으로 가르칩니다. 실무자 관점에서 진짜 가치는 다른 곳에 있습니다 &mdash; <b>내가 가진 자료를 AI가 잘 이해하도록 구조화해서 입력하는 표준 장치</b>입니다.</p>
+
+  <table class="comp-table">
+    <thead><tr><th width="16%">문법</th><th width="28%">의미</th><th width="56%">실무 활용 예</th></tr></thead>
+    <tbody>
+      <tr><td><code>#</code></td><td>큰 제목 (자료 이름)</td><td><code># 후보 거래처 3곳 발굴 결과</code></td></tr>
+      <tr><td><code>##</code></td><td>섹션 (항목 단위)</td><td><code>## 후보 1: 엠정공</code></td></tr>
+      <tr><td><code>###</code></td><td>하위 섹션 (세부)</td><td><code>### fit 평가</code></td></tr>
+      <tr><td><code>-</code></td><td>목록 (불릿)</td><td><code>- 자사 SKU 7종 활용 가능</code></td></tr>
+      <tr><td><code>**굵게**</code></td><td>강조 (놓치면 안 되는 부분)</td><td><code>**호환성 90% 추정**</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="breath-lg"></div>
+
+  <!-- 2-2. 리서치 결과 정리 시연 -->
+  <h3 class="h-lead" id="p2-research">2-2. 시연 &mdash; Deep Research 결과를 마크다운으로 정리</h3>
+  <p class="p-lead">PART 1의 3요소를 적용해 후보 거래처를 발굴할 때, <b>Deep Research</b>(ChatGPT Plus의 심층리서치 기능)를 활용합니다. 결과물은 A4 5페이지 분량 보고서이며, 그대로 다음 단계에 던지면 AI가 핵심을 놓칠 수 있습니다. <b>마크다운으로 위계 정리</b>해서 입력하면 분량은 1/3로 줄지만 정확도는 더 올라갑니다.</p>
+
+  <div class="split-vis">
+    <div class="split-card bad">
+      <span class="sv-tag">BEFORE · 5페이지 통째로</span>
+      <div class="sv-name">산문 흐름</div>
+      <div class="sv-prompt">"이 리서치 결과로 보고서 써줘"</div>
+      <div class="sv-arrow">▼</div>
+      <div class="sv-result">
+        <ul>
+          <li>후보 3사 정보 산문으로 흩어짐</li>
+          <li>AI가 비교 기준 다시 찾아야 함</li>
+          <li>일부 항목 누락 가능</li>
+        </ul>
+      </div>
+    </div>
+    <div class="split-card good">
+      <span class="sv-tag">AFTER · 마크다운 정리</span>
+      <div class="sv-name">위계로 압축</div>
+      <div class="sv-prompt">"# 후보 / ## 회사 / ## fit / ## 접근"</div>
+      <div class="sv-arrow">▼</div>
+      <div class="sv-result">
+        <ul>
+          <li>후보 3사가 동일 항목으로 비교 가능</li>
+          <li>fit · 접근 · 리스크 명확히 정리</li>
+          <li>다음 단계 본문 작성 즉시 가능</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="breath"></div>
+
+  <div class="info-box">
+    <strong>실습 팁.</strong> 직접 손으로 마크다운을 작성하지 마세요. AI에게 <b>"이 리서치 결과를 마크다운으로 정리해서 md 파일 다운로드 링크로 줘"</b>라고 한 줄 요청하면 끝납니다. 30초면 됩니다.
+  </div>
+
+  <div class="breath-lg"></div>
+
+  <!-- 2-3. 환각 사례 -->
+  <h3 class="h-lead" id="p2-museum">2-3. 잠깐 &mdash; 환각 사례 (5분 코너)</h3>
+  <p class="p-lead">Deep Research라 해도 AI는 종종 <b>그럴듯한 거짓말</b>을 합니다. 출처를 만들어내거나, 회사를 지어내거나, 매출 수치를 추정해놓고 출처를 붙입니다. 보고서에 그대로 넣으면 박본부장 회의에서 망신당하는 부분입니다.</p>
+
+  <div class="visual" style="background:#FFF8E1; border-color:#FFB300;">
+    <div class="visual-title" style="color:#E65100;">환각 사례 &mdash; 존재하지 않는 회사를 만들어냄</div>
+    <div class="prompt-block" style="margin-top:14px;">
+      <div class="prompt-header" style="background:#FFF;"><span class="prompt-label">실제 결과 (가상 시나리오)</span></div>
+<div class="prompt-body" style="background:#FFF; color:#1A1A1A; border:1px solid #FFE082;">후보 1: (주)한국정밀산업
+- 2024년 매출: 4,200억
+- 본사: 경기 평택
+- 주요 제품: 산업용 정밀 부품
+- 출처: 한국정밀산업 공식 홈페이지 (https://kpi-industry.co.kr)
+
+<span style="color:#B71C1C; font-weight:700;">[검증 결과]</span> kpi-industry.co.kr 도메인은 등록조차 안 됨. 회사명도 DART·NICE에 존재 X. AI가 그럴듯한 회사를 통째로 지어냄.</div>
+    </div>
+  </div>
+
+  <div class="breath"></div>
+
+  <div class="info-box">
+    <strong>한 가지 주의.</strong> Deep Research 결과의 회사명·매출·출처에는 <b>환각·오류가 섞일 수 있습니다</b>(특히 인용·출처 영역). 보고서에 그대로 넣지 마시고, <b>출처 URL을 한 번씩 클릭해 핵심 수치 1~2개만 확인</b>해보는 습관을 들이세요.
+  </div>
+
+  <div class="breath-lg"></div>
+
+  <div class="spotlight">
+    <div class="sp-eyebrow">PART 2 핵심</div>
+    <div class="sp-headline">자료를 <em>그대로 던지지 말고</em><br>마크다운 위계로 정리해서 던지세요</div>
+    <div class="sp-detail">분량은 줄지만 AI 정확도는 더 올라갑니다. 출처는 클릭으로 검증.</div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     PART 3 · 마스터프롬프트 — AI에게 만들어달라
+============================================================ -->
+<section class="module" id="p3">
+  <div class="mod-head">
+    <span class="mod-num">PART 3</span>
+    <span class="mod-time">마스터프롬프트 — AI에 요청</span>
+  </div>
+  <h2 class="mod-title">프롬프트를 쓰지 말고, 만들어 달라고 요청합니다<small>최소 입력만 던지면 AI가 맥락을 보강해 정교한 구조화 프롬프트로 정리해줍니다</small></h2>
+
+  <div class="breath-lg"></div>
+
+  <!-- 3-1. 왜 -->
+  <h3 class="h-lead" id="p3-why">3-1. 프롬프트 작성이 어려운 이유 &mdash; 가장 쉬운 해법</h3>
+  <p class="p-lead">PART 1·2를 거치면서 김대리는 프롬프트를 여러 번 작성했습니다. 그런데 매번 5개 빈자리를 다 채워 쓰는 건 부담스럽습니다. 가장 쉬운 해법은 <b>AI에게 "구조화된 프롬프트를 만들어달라"고 요청하는 것</b>입니다.</p>
+
+  <div class="visual" style="padding:36px 28px;">
+    <div class="formula-grid" style="grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: stretch;">
+      <div class="formula-card f1">
+        <div class="fc-no">기존 방식</div>
+        <div class="fc-name">내가 다 쓴다</div>
+        <div class="fc-sub">5개 빈자리 다 채우려고 노력</div>
+        <div class="fc-eg" style="line-height:1.85;">▸ 매번 맥락 6~10줄 작성<br>▸ 빠뜨린 항목 누락 위험<br>▸ 분량 길어지면 부담<br>▸ 재사용 어려움</div>
+      </div>
+      <div class="formula-op" style="align-self:center;">&rarr;</div>
+      <div class="formula-card f3">
+        <div class="fc-no">AI에 요청</div>
+        <div class="fc-name">AI가 만들어준다</div>
+        <div class="fc-sub">최소 정보 + 자료만 던지기</div>
+        <div class="fc-eg" style="line-height:1.85;">▸ 짧게 요청 + 자료 첨부<br>▸ AI가 맥락 자동 보강<br>▸ <code>(AI 보강)</code> 표시로 추적<br>▸ 다음 작업에 재사용</div>
+      </div>
+    </div>
+    <div class="visual-caption" style="margin-top:22px;"><b>프롬프트를 쓰는 게 아니라 AI에게 만들어 달라고 요청</b>합니다. 가장 실용적인 접근법입니다.</div>
+  </div>
+
+  <div class="breath-lg"></div>
+
+  <!-- 3-2. 실습 -->
+  <h3 class="h-lead" id="p3-request">3-2. 최소 입력 &rarr; AI 보강 매직</h3>
+  <p class="p-lead">학습자 입장에서 평소 쓰는 짧은 프롬프트로 시작합니다. <b>요청사항 한 줄 + 맥락 몇 줄 + 자료 첨부</b> 정도면 충분합니다.</p>
+
+  <div class="prompt-block">
+    <div class="prompt-header"><span class="prompt-label">PROMPT &mdash; 구조화 프롬프트 요청 (최소 입력)</span></div>
+<div class="prompt-body"><span class="hl">[요청사항]</span>
+첨부한 자료들을 기반으로, 다음 단계 <b>"신규 거래처 발굴 전략 보고서 본문 작성"</b>에 사용할 <b>구조화된 마스터프롬프트</b>를 작성해줘.
+
+<span class="hl">[맥락]</span>
+- 회의록 · 사내 양식 · 리서치 정리물 3개 자료를 모두 참고
+- 박본부장 강조 3가지(fit · 접근 · 리스크)는 빠뜨리지 말 것
+- 톤은 사내 보고서 (담백한 문어체)
+
+<span class="hl">[AI에게 부탁]</span>
+빠뜨린 맥락은 영업 보고서 통상에 맞춰 알아서 보강해주고, 보강 항목 뒤에 <code>(AI 보강)</code> 표시. 마크다운 형식으로.</div>
+  </div>
+
+  <div class="breath"></div>
+
+  <p class="p-lead">AI는 김대리의 <b>최소 4줄 맥락</b>을 받아 <b>9개 섹션짜리 마스터프롬프트</b>로 보강해줍니다. 작성 톤·출력 형식·검증 기준 같은 디테일을 학습자가 모두 빠뜨렸지만 AI가 영업 보고서 통상에 맞춰 채웁니다.</p>
+
+  <div class="md-output project-prompt">
+    <div class="h1"># 마스터프롬프트: 신규 거래처 발굴 전략 보고서</div>
+    <div class="h2">## 작업 목적</div>
+    <div class="ln">박본부장에게 보고할 7섹션 보고서 본문 작성</div>
+    <div class="h2">## 핵심 강조 3가지</div>
+    <div class="ln">1. fit 평가 / 2. 접근 전략 / 3. 리스크 대응</div>
+    <div class="h2">## 작성 톤 <span class="ai-add">AI 보강</span></div>
+    <div class="ln">사내 보고서 톤 (담백한 문어체, 홍보 표현 X)</div>
+    <div class="ln">결론·우선순위가 먼저 보이도록 구조화</div>
+    <div class="h2">## 출력 형식 <span class="ai-add">AI 보강</span></div>
+    <div class="ln">7섹션 구조 그대로 (사내 양식 퓨샷 따라가기)</div>
+    <div class="ln">한 섹션씩 호출 가능하도록 섹션 간 독립성 유지</div>
+    <div class="h2">## 검증 기준 <span class="ai-add">AI 보강</span></div>
+    <div class="ln">후보별 fit·접근·리스크가 동일 위계로 정리되었는지</div>
+    <div class="ln">박본부장이 다음에 결정할 것이 명확히 드러나는지</div>
+    <div class="h2">## 사용자 보충 필요</div>
+    <div class="ln"><span class="blank">[기존 거래처 의존도 수치 — 채워주세요]</span></div>
+  </div>
+
+  <div class="breath"></div>
+
+  <div class="tip-box"><strong>핵심 메시지.</strong> 완벽한 프롬프트를 한 번에 작성하려고 부담 갖지 마세요. <b>짧은 요청 + 자료 첨부</b>만으로 AI가 맥락을 보강해 구조화된 프롬프트로 정리해줍니다. <code>(AI 보강)</code> 표시 덕분에 어디가 자동 보강됐는지 추적·검토 가능합니다.</div>
+
+  <div class="breath-lg"></div>
+
+  <div class="spotlight">
+    <div class="sp-eyebrow">PART 3 핵심</div>
+    <div class="sp-headline">프롬프트를 <em>쓰는 게 아니라</em><br>만들어 달라고 요청하는 것이 가장 실용적</div>
+    <div class="sp-detail">짧은 요청 + 자료 첨부 = AI가 정교한 마스터프롬프트로 정리해줍니다.</div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     PART 4 · GPTs 자산화
+============================================================ -->
+<section class="module" id="p4">
+  <div class="mod-head">
+    <span class="mod-num">PART 4</span>
+    <span class="mod-time">GPTs 자산화 — 결승점</span>
+  </div>
+  <h2 class="mod-title">오늘 만든 모든 흐름을 GPTs로 자산화합니다<small>다음 분기에는 한 줄 호출로 같은 보고서를 다시 만듭니다</small></h2>
+
+  <div class="breath-lg"></div>
+
+  <!-- 4-1. 왜 -->
+  <h3 class="h-lead" id="p4-build">4-1. GPTs 구축 &mdash; 3단계로 끝</h3>
+  <p class="p-lead">GPTs는 ChatGPT 안에서 만드는 <b>업무별 전용 챗봇</b>입니다. PART 3에서 만든 마스터프롬프트를 Instructions에, 자료 패키지를 Knowledge에 등록하면 끝납니다. ChatGPT 좌측 메뉴 <b>Explore GPTs &rarr; Create</b>에서 다음 3가지만 채우면 됩니다.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h5><em>STEP 1</em>Instructions 등록</h5>
+      <p>PART 3에서 만든 <b>마스터프롬프트를 그대로 복사 → 붙여넣기</b>. (AI 보강) 항목·[채워주세요] 빈칸까지 모두 그대로.</p>
+    </div>
+    <div class="info-card">
+      <h5><em>STEP 2</em>Knowledge 업로드</h5>
+      <p>자료 3종 첨부 &mdash; <b>회의록 STT · 사내 양식 퓨샷(DOCX) · 리서치 정리물(MD)</b>. 챗봇이 답할 때 자동 참고.</p>
+    </div>
+    <div class="info-card">
+      <h5><em>STEP 3</em>이름·아이콘 설정</h5>
+      <p>예: <b>"신규 거래처 발굴 어시스턴트"</b>. 부서 단위 공유 가능 (회사 워크스페이스 GPTs).</p>
+    </div>
+  </div>
+
+  <div class="breath-lg"></div>
+
+  <!-- 4-2. 다음 분기 활용 -->
+  <h3 class="h-lead" id="p4-next">4-2. 다음 분기 활용 &mdash; 한 줄 호출 시연</h3>
+  <p class="p-lead">GPTs가 등록되면 다음 분기 김대리는 같은 작업을 처음부터 다시 하지 않습니다. 새 분기 회의록 + 리서치 결과만 Knowledge에 교체하고 챗봇을 호출하면 끝입니다.</p>
+
+  <div class="prompt-block">
+    <div class="prompt-header"><span class="prompt-label">PROMPT &mdash; 다음 분기 GPTs 한 줄 호출</span></div>
+<div class="prompt-body"><span class="hl">[김대리 호출]</span>
+이번 분기 회의록과 리서치 결과를 새로 첨부했어. <b>같은 양식으로 신규 거래처 발굴 전략 보고서</b>를 작성해줘. 섹션 1부터 7까지 차례로 호출할 거야.
+
+<span class="hl">[GPTs 응답]</span>
+&rarr; 마스터프롬프트 기억함, 자료 파악 완료.
+&rarr; 섹션 1 「배경 및 목적」 작성 시작...</div>
+  </div>
+
+  <div class="breath"></div>
+
+  <div class="visual">
+    <div class="gpts-showcase">
+      <div class="gpts-list" role="img" aria-label="GPTs 사이드바 예시">
+        <div class="gpts-header">GPT</div>
+        <div class="gpts-item">
+          <span class="gpts-icon i1">🤝</span>
+          <span class="gpts-name">신규 거래처 발굴 어시스턴트</span>
+        </div>
+        <div class="gpts-item">
+          <span class="gpts-icon i2">📈</span>
+          <span class="gpts-name">분기 영업실적 분석</span>
+        </div>
+        <div class="gpts-item">
+          <span class="gpts-icon i3">📝</span>
+          <span class="gpts-name">고객 미팅록 정리</span>
+        </div>
+        <div class="gpts-item">
+          <span class="gpts-icon i4">📊</span>
+          <span class="gpts-name">경쟁사 동향 보고</span>
+        </div>
+      </div>
+      <div class="gpts-detail">
+        <h4>업무별 챗봇으로 누적되는 디지털 자산</h4>
+        <p>한 번 잘 만든 마스터프롬프트는 <b>업무별 전용 챗봇</b>으로 저장됩니다. 새 사람이 와도 똑같은 양식으로 답하고, 본인이 잊어버려도 챗봇이 기억합니다. <b>매번 신입에게 입으로 설명하는 대신 매뉴얼을 만들어 두는 것</b>과 같습니다.</p>
+        <ul class="gpts-uses">
+          <li>분기 영업 보고</li>
+          <li>고객 미팅 정리</li>
+          <li>경쟁사 분석</li>
+          <li>제안서 작성</li>
+          <li>… 업무 수만큼</li>
+        </ul>
+      </div>
+    </div>
+    <div class="visual-caption" style="margin-top:18px;">한 업무당 하나씩 자산을 쌓아가면 <b>부서 전체의 업무 매뉴얼</b>이 됩니다.</div>
+  </div>
+
+  <div class="breath-lg"></div>
+
+  <!-- 최종 spotlight -->
+  <div class="spotlight">
+    <div class="sp-eyebrow">PART 4 · 오늘의 마무리</div>
+    <div class="sp-headline">오늘 익힌 흐름은 <em>분기마다 절약되는</em><br>평생 자산이 됩니다</div>
+    <div class="sp-detail">한 줄 시도 &rarr; 3요소 &rarr; 마크다운 &rarr; 마스터프롬프트 &rarr; GPTs. 이 흐름이 GPTs Instructions + Knowledge로 그대로 저장됩니다. 다음 분기에는 자료만 새로 첨부하면 같은 보고서가 나옵니다. <b>부서원 누구나 같은 방식으로 활용</b>하면 본부 전체의 디지털 자산이 됩니다.</div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p><span>한국GPT협회</span> &nbsp; AI 실무 활용교육 · 프롬프트 엔지니어링 (기본 교안)</p>
+  <p>02-562-1552 &nbsp;|&nbsp; GPT@Rnbdp.com</p>
+</footer>
+
+</div><!-- /.main -->
+
+<script>
+function copyPrompt(btn){
+  var block = btn.closest('.prompt-block');
+  if(!block) return;
+  var body = block.querySelector('.prompt-body');
+  if(!body) return;
+  var text = body.innerText;
+  var done = function(){
+    var prev = btn.textContent;
+    btn.textContent = '복사됨';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = prev; btn.classList.remove('copied'); }, 1300);
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(function(){fallback(text, done);});
+  } else { fallback(text, done); }
+}
+function fallback(text, done){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly','');
+  ta.style.position='fixed'; ta.style.left='-9999px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } finally { document.body.removeChild(ta); }
+}
+
+var hamburger = document.getElementById('hamburgerBtn');
+var sidebar = document.getElementById('sidebar');
+var overlay = document.getElementById('sidebarOverlay');
+if(hamburger){
+  hamburger.addEventListener('click', function(){ sidebar.classList.toggle('open'); overlay.classList.toggle('show'); });
+}
+if(overlay){
+  overlay.addEventListener('click', function(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); });
+}
+
+// 스크롤 스파이 — 현재 보고 있는 PART(nav-head)와 sub 항목을 동시에 하이라이트
+var sidebarLinks = Array.from(document.querySelectorAll('.sidebar-nav a[href^="#"]'));
+var linkMeta = [];
+var lastHead = null;
+sidebarLinks.forEach(function(a){
+  var isHead = a.classList.contains('nav-head');
+  if(isHead) lastHead = a;
+  var sel = a.getAttribute('href');
+  var el = document.querySelector(sel);
+  if(el){
+    linkMeta.push({
+      link: a,
+      el: el,
+      parent: a.classList.contains('sub') ? lastHead : null
+    });
+  }
+});
+function onScroll(){
+  var y = window.scrollY + 140;
+  var current = null;
+  for(var i=0; i<linkMeta.length; i++){
+    if(linkMeta[i].el.offsetTop <= y) current = linkMeta[i];
+  }
+  sidebarLinks.forEach(function(a){ a.classList.remove('active'); });
+  if(current){
+    current.link.classList.add('active');
+    if(current.parent) current.parent.classList.add('active');
+    // 활성 sub가 사이드바 뷰포트 밖이면 스크롤
+    var sidebar = document.getElementById('sidebar');
+    if(sidebar){
+      var lr = current.link.getBoundingClientRect();
+      var sr = sidebar.getBoundingClientRect();
+      if(lr.top < sr.top + 80 || lr.bottom > sr.bottom - 80){
+        current.link.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+      }
+    }
+  }
+}
+document.addEventListener('scroll', onScroll, {passive:true});
+window.addEventListener('resize', onScroll);
+onScroll();
+</script>
+
+</body>
+</html>
